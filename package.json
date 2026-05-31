@@ -1,0 +1,21 @@
+{
+  "name": "viral-radar",
+  "version": "0.1.0",
+  "description": "Daily collection of the most viral content across platforms, stored in Redis",
+  "type": "module",
+  "scripts": {
+    "collect": "node src/collect.js",
+    "collect:hn": "node src/collect.js hackernews",
+    "collect:reddit": "node src/collect.js reddit",
+    "web": "node web/server.js",
+    "dev": "node --watch web/server.js",
+    "scheduler": "node src/scheduler.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-session": "^1.19.0",
+    "node-cron": "^3.0.3",
+    "redis": "^4.7.0"
+  }
+}

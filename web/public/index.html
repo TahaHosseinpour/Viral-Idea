@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Viral Radar</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      window.tailwind = {
+        config: {
+          theme: {
+            extend: {
+              colors: {
+                cream: "#faf8f4",
+                card:  "#ffffff",
+                ink:   "#1a1a1a",
+                muted: "#6b6660",
+                line:  "#ece8e1",
+                accent:"#ff5c35",
+              },
+              fontFamily: { sans: ['"Quicksand"', "system-ui", "sans-serif"] },
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      /* Ensure Quicksand is applied everywhere, even if Tailwind CDN delays */
+      html, body, * { font-family: 'Quicksand', system-ui, sans-serif; }
+
+      .scrollbar-hide { scrollbar-width: none; }
+      .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+      /* Mobile sidebar: drops from the top bar instead of sliding from the side */
+      @media (max-width: 767px) {
+        #sidebar {
+          top: 3.5rem !important;
+          left: 0 !important; right: 0 !important; bottom: auto !important;
+          width: 100% !important;
+          max-height: calc(100vh - 3.5rem);
+          overflow-y: auto;
+          background: #fff !important;
+          border-right: none !important;
+          border-bottom: 1px solid #ece8e1;
+          box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+          transform: translateY(-110%) !important;
+        }
+        #sidebar.is-open { transform: translateY(0) !important; }
+      }
+    </style>
+  </head>
+
+  <body class="bg-cream font-sans text-ink antialiased">
+
+    <div id="overlay" onclick="closeSidebar()"
+         class="fixed inset-0 bg-black/20 z-20 hidden"></div>
+
+    <!-- ── Sidebar ── -->
+    <aside id="sidebar"
+           class="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-line bg-cream
+                  -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out">
+
+      <div class="flex h-14 shrink-0 items-center gap-2.5 border-b border-line px-5">
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent text-white font-bold text-base select-none">✦</span>
+        <span class="text-lg font-bold tracking-tight">Viral Radar</span>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-3 py-4">
+        <p class="mb-2 px-2 text-[10px] font-bold uppercase tracking-widest text-muted">Platforms</p>
+        <nav id="nav" class="flex flex-col gap-0.5"></nav>
+      </div>
+
+      <div class="shrink-0 border-t border-line px-4 py-4">
+        <div class="flex items-center gap-3">
+          <div id="user-avatar"
+               class="h-9 w-9 shrink-0 rounded-full bg-accent flex items-center justify-center text-white text-sm font-bold select-none">··</div>
+          <div class="min-w-0 flex-1">
+            <p id="username-display" class="truncate text-sm font-bold">—</p>
+            <a href="/auth/logout" class="text-xs text-muted hover:text-accent transition-colors">Sign out</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <div class="flex min-h-screen flex-col md:ml-64">
+
+      <!-- Mobile top bar -->
+      <div class="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-line bg-cream px-4 md:hidden">
+        <button onclick="openSidebar()" aria-label="Open menu"
+                class="rounded-md p-1.5 text-muted hover:bg-line hover:text-ink transition-colors">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <span id="mobile-title" class="font-bold text-base">Viral Radar</span>
+      </div>
+
+      <main class="flex-1 px-5 py-6 md:px-10 md:py-8 max-w-4xl w-full">
+
+        <!-- Desktop header -->
+        <header class="mb-5 hidden md:block">
+          <h1 id="title" class="text-4xl font-bold tracking-tight">Loading…</h1>
+          <p id="subtitle" class="mt-1.5 text-sm text-muted"></p>
+        </header>
+        <p id="subtitle-mobile" class="mb-4 text-sm text-muted md:hidden"></p>
+
+        <!-- ── Tag tabs ── -->
+        <div id="tabs" class="mb-6 flex gap-1 border-b border-line overflow-x-auto scrollbar-hide"></div>
+
+        <div id="list" class="flex flex-col gap-3"></div>
+        <div id="empty"
+             class="hidden rounded-xl border border-dashed border-line bg-white/60 p-10 text-center text-sm text-muted"></div>
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

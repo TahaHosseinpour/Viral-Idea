@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign In — Viral Radar</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      // Config must be set before CDN script runs
+      window.tailwind = {
+        config: {
+          theme: {
+            extend: {
+              colors: {
+                cream: "#faf8f4",
+                card: "#ffffff",
+                ink: "#1a1a1a",
+                muted: "#6b6660",
+                line: "#ece8e1",
+                accent: "#ff5c35",
+                "accent-soft": "#fff0eb",
+              },
+              fontFamily: {
+                sans: ['"Quicksand"', "system-ui", "sans-serif"],
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      html, body, * { font-family: 'Quicksand', system-ui, sans-serif; }
+    </style>
+  </head>
+
+  <body class="bg-cream font-sans text-ink antialiased min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm">
+      <!-- Logo -->
+      <div class="flex items-center justify-center gap-2.5 mb-8">
+        <span class="grid h-10 w-10 place-items-center rounded-xl bg-accent text-white text-xl font-bold select-none">
+          ✦
+        </span>
+        <span class="text-2xl font-bold tracking-tight">Viral Radar</span>
+      </div>
+
+      <!-- Card -->
+      <div class="bg-card rounded-2xl border border-line shadow-sm px-8 py-8">
+        <h1 class="text-xl font-bold mb-1">Welcome back</h1>
+        <p class="text-sm text-muted mb-6">Sign in to access your dashboard.</p>
+
+        <!-- Error banner (shown when ?error=1 in URL) -->
+        <div id="error-banner" class="hidden mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 font-medium">
+          Incorrect username or password.
+        </div>
+
+        <form method="POST" action="/auth/login" class="flex flex-col gap-4">
+          <div>
+            <label class="block text-sm font-semibold mb-1.5" for="username">Username</label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              required
+              autocomplete="username"
+              placeholder="Enter your username"
+              class="w-full rounded-lg border border-line bg-cream px-3.5 py-2.5 text-sm outline-none
+                     focus:border-accent focus:ring-2 focus:ring-accent/20 transition-shadow
+                     placeholder:text-muted/50"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1.5" for="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="••••••••"
+              class="w-full rounded-lg border border-line bg-cream px-3.5 py-2.5 text-sm outline-none
+                     focus:border-accent focus:ring-2 focus:ring-accent/20 transition-shadow
+                     placeholder:text-muted/50"
+            />
+          </div>
+          <button
+            type="submit"
+            style="background-color:#ff5c35; color:#fff; border:none; cursor:pointer;"
+            onmouseover="this.style.backgroundColor='#1a1a1a'"
+            onmouseout="this.style.backgroundColor='#ff5c35'"
+            class="mt-1 w-full rounded-lg py-2.5 text-sm font-bold transition-colors"
+          >
+            Sign in
+          </button>
+        </form>
+      </div>
+
+      <p class="mt-6 text-center text-xs text-muted">
+        Daily viral content radar &mdash; read-only access
+      </p>
+    </div>
+
+    <script>
+      // Show error banner if redirected with ?error=1
+      if (new URLSearchParams(location.search).get("error")) {
+        document.getElementById("error-banner").classList.remove("hidden");
+      }
+    </script>
+  </body>
+</html>
