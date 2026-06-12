@@ -20,6 +20,19 @@ export function makeItem({
   };
 }
 
+// Relevance gate. HN/Reddit keyword search is fuzzy (typo tolerance, body/url
+// matches), so a query like "Veo" can return totally unrelated stories. We keep
+// an item only when every word of the keyword actually appears — as a whole word
+// — in its title or URL. Word boundaries stop "RAG" matching "stoRAGe".
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export function matchesQuery(item, q) {
+  const hay   = `${item.title || ""} ${item.url || ""}`.toLowerCase();
+  const words = String(q).toLowerCase().split(/\s+/).filter((w) => w.length >= 2);
+  if (!words.length) return false;
+  return words.every((w) => new RegExp(`\\b${escapeRe(w)}\\b`).test(hay));
+}
+
 // Sorting score: combines recency, upvotes, and comment activity.
 //   engagement = score × (1 + comments/score)  — boosts discussion-heavy posts
 //   decay      = (age_hours + 2)^1.5            — older posts score lower

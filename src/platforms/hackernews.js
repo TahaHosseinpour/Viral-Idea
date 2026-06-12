@@ -1,7 +1,7 @@
 // Hacker News — Algolia search API (no auth required).
 // Viral logic: time-decay score computed in item.js.
 import { fetchJSON } from "../lib/http.js";
-import { makeItem } from "../lib/item.js";
+import { makeItem, matchesQuery } from "../lib/item.js";
 
 const BASE         = "https://hn.algolia.com/api/v1/search";
 const THREE_DAYS_S = () => Math.floor((Date.now() - 3 * 24 * 3600 * 1000) / 1000);
@@ -57,10 +57,12 @@ export default {
         `${BASE}?query=${encodeURIComponent(q)}` +
         `&tags=story` +
         `&numericFilters=${encodeURIComponent(numericFilters)}` +
+        `&typoTolerance=false` +
         `&hitsPerPage=${PER_QUERY}`;
       const data = await fetchJSON(url);
       for (const item of toItems(data.hits || [])) {
-        if (!seen.has(item.id)) {
+        // Drop fuzzy/irrelevant hits where the keyword isn't really in the post.
+        if (!seen.has(item.id) && matchesQuery(item, q)) {
           seen.add(item.id);
           allItems.push(item);
         }

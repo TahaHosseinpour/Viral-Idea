@@ -2,3 +2,9 @@ node_modules/
 .env
 *.log
 .DS_Store
+
+# Local JSON data store
+data/
+
+# Electron build output
+release/

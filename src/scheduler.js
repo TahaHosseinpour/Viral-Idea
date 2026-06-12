@@ -4,7 +4,6 @@
 import "dotenv/config";
 import cron from "node-cron";
 import { runCollection } from "./collect.js";
-import { closeRedis } from "./lib/redis.js";
 
 async function tick() {
   try {
@@ -20,8 +19,7 @@ cron.schedule("*/30 * * * *", tick);
 console.log("⏰ Scheduler running — collecting every 30 minutes");
 console.log("   Running first collection now…\n");
 
-tick().catch(async (err) => {
+tick().catch((err) => {
   console.error("Fatal on first run:", err);
-  await closeRedis();
   process.exit(1);
 });

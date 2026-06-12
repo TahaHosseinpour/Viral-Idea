@@ -1,21 +1,67 @@
 {
-  "name": "viral-radar",
+  "name": "viral-finder",
   "version": "0.1.0",
-  "description": "Daily collection of the most viral content across platforms, stored in Redis",
+  "description": "Daily collection of the most viral content across platforms, stored in a local JSON file",
+  "author": "Taha Hosseinpour <starcoach2024@gmail.com>",
   "type": "module",
+  "main": "electron/main.js",
   "scripts": {
     "collect": "node src/collect.js",
     "collect:hn": "node src/collect.js hackernews",
     "collect:reddit": "node src/collect.js reddit",
     "web": "node web/server.js",
     "dev": "node --watch web/server.js",
-    "scheduler": "node src/scheduler.js"
+    "scheduler": "node src/scheduler.js",
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-session": "^1.19.0",
-    "node-cron": "^3.0.3",
-    "redis": "^4.7.0"
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.viralfinder.app",
+    "productName": "Viral Finder",
+    "asar": false,
+    "files": [
+      "electron/**/*",
+      "web/**/*",
+      "src/**/*",
+      "logo/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.png",
+      "category": "public.app-category.news"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "build/icon.png",
+      "category": "News"
+    }
   }
 }

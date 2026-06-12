@@ -2,7 +2,7 @@
 // Setup: create a "script" app at reddit.com/prefs/apps → set
 // REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET in .env.
 import { fetchJSON, fetchText, USER_AGENT } from "../lib/http.js";
-import { makeItem } from "../lib/item.js";
+import { makeItem, matchesQuery } from "../lib/item.js";
 
 let tokenCache = { token: null, expiresAt: 0 };
 
@@ -62,7 +62,7 @@ async function fetchByKeywords(queries, token, limit) {
         headers: { Authorization: `Bearer ${token}`, "User-Agent": USER_AGENT },
       });
       for (const item of toItems(data.data?.children || [])) {
-        if (!seen.has(item.id)) {
+        if (!seen.has(item.id) && matchesQuery(item, q)) {
           seen.add(item.id);
           allItems.push(item);
         }

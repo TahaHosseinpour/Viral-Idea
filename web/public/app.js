@@ -88,6 +88,12 @@ async function init() {
     document.getElementById("username-display").textContent = me.username;
     document.getElementById("user-avatar").textContent = me.username.slice(0, 2).toUpperCase();
 
+    // In the desktop app there's no login, so hide the sign-out link.
+    if (me.desktop) {
+      const signout = document.getElementById("signout-link");
+      if (signout) signout.classList.add("hidden");
+    }
+
     [platforms, tags] = await Promise.all([
       apiFetch("/api/platforms"),
       apiFetch("/api/tags"),
@@ -95,6 +101,7 @@ async function init() {
 
     renderNav();
     renderTabs();
+    renderCatList();
 
     if (platforms.length && tags.length) {
       activePlatform = platforms[0].id;
@@ -112,6 +119,38 @@ async function apiFetch(url) {
   const res = await fetch(url);
   if (res.status === 401 || res.redirected) { window.location.href = "/login"; throw new Error("unauth"); }
   return res.json();
+}
+
+// ── Collect button ────────────────────────────────────────────────────────
+let collectInProgress = false;
+async function runCollect() {
+  if (collectInProgress) return;
+  collectInProgress = true;
+
+  const btn    = document.getElementById("collect-btn");
+  const icon   = document.getElementById("collect-icon");
+  const label  = document.getElementById("collect-label");
+  const status = document.getElementById("collect-status");
+
+  btn.disabled = true;
+  icon.classList.add("animate-spin");
+  label.textContent = "Collecting…";
+  status.textContent = "Fetching the latest viral posts…";
+
+  try {
+    const res  = await fetch("/api/collect", { method: "POST" });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "collection failed");
+    status.textContent = `Saved ${data.saved} items · ${new Date().toLocaleTimeString()}`;
+    await loadData(); // refresh the panel with fresh data
+  } catch (e) {
+    status.textContent = `Failed: ${e.message}`;
+  } finally {
+    collectInProgress = false;
+    btn.disabled = false;
+    icon.classList.remove("animate-spin");
+    label.textContent = "Find What's Viral Now";
+  }
 }
 
 // ── Sidebar nav ───────────────────────────────────────────────────────────
@@ -156,7 +195,106 @@ function highlightTabs() {
   for (const btn of tabsEl.querySelectorAll("button")) {
     const on = btn.dataset.tag === activeTag;
     btn.className = "px-4 py-2 text-sm font-semibold border-b-2 transition-colors -mb-px whitespace-nowrap " +
-      (on ? "border-accent text-accent" : "border-transparent text-muted hover:text-ink");
+      (on ? "text-accent" : "border-transparent text-muted hover:text-ink");
+    // Inline style guarantees the active underline/colour even if the Tailwind
+    // CDN custom colour isn't applied.
+    btn.style.borderBottomColor = on ? "#ff5c35" : "transparent";
+    btn.style.color = on ? "#ff5c35" : "";
+  }
+}
+
+// ── Custom categories ─────────────────────────────────────────────────────
+async function reloadTags() {
+  tags = await apiFetch("/api/tags");
+  renderTabs();
+  highlightTabs();
+  renderCatList();
+}
+
+function toggleCatForm() {
+  const form = document.getElementById("cat-form");
+  const open = form.classList.toggle("hidden");
+  if (!open) {
+    document.getElementById("cat-name").value = "";
+    document.getElementById("cat-keywords").value = "";
+    document.getElementById("cat-error").classList.add("hidden");
+    document.getElementById("cat-name").focus();
+  }
+}
+
+async function saveCategory() {
+  const nameEl = document.getElementById("cat-name");
+  const kwEl   = document.getElementById("cat-keywords");
+  const errEl  = document.getElementById("cat-error");
+  const saveEl = document.getElementById("cat-save");
+
+  const label    = nameEl.value.trim();
+  const keywords = kwEl.value.split(",").map((s) => s.trim()).filter(Boolean);
+
+  errEl.classList.add("hidden");
+  if (!label)            { errEl.textContent = "Enter a category name.";  errEl.classList.remove("hidden"); return; }
+  if (!keywords.length)  { errEl.textContent = "Enter at least one keyword."; errEl.classList.remove("hidden"); return; }
+
+  saveEl.disabled = true;
+  saveEl.textContent = "Saving…";
+  try {
+    const res  = await fetch("/api/categories", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ label, keywords }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "could not create category");
+
+    await reloadTags();
+    activeTag = data.category.id;   // jump to the new category
+    highlightTabs();
+    toggleCatForm();
+    await loadData();
+  } catch (e) {
+    errEl.textContent = e.message;
+    errEl.classList.remove("hidden");
+  } finally {
+    saveEl.disabled = false;
+    saveEl.textContent = "Save";
+  }
+}
+
+function renderCatList() {
+  const listElCat = document.getElementById("cat-list");
+  if (!listElCat) return;
+  const custom = tags.filter((t) => t.custom);
+  listElCat.innerHTML = "";
+  if (!custom.length) {
+    listElCat.innerHTML = `<p class="px-1 text-[11px] text-muted/70">No custom categories yet.</p>`;
+    return;
+  }
+  for (const t of custom) {
+    const row = document.createElement("div");
+    row.className = "group flex items-center justify-between rounded-md px-2 py-1 text-sm hover:bg-stone-100";
+    row.innerHTML = `
+      <button class="flex-1 truncate text-left font-semibold">${esc(t.label)}</button>
+      <button title="Delete category" class="ml-2 shrink-0 text-muted hover:text-red-600">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 pointer-events-none">
+          <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+          <line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>
+        </svg>
+      </button>`;
+    row.children[0].onclick = () => selectTag(t.id);
+    row.children[1].onclick = () => deleteCategory(t.id, t.label);
+    listElCat.appendChild(row);
+  }
+}
+
+async function deleteCategory(id, label) {
+  if (!confirm(`Delete category "${label}"?`)) return;
+  await fetch(`/api/categories/${encodeURIComponent(id)}`, { method: "DELETE" });
+  await reloadTags();
+  if (activeTag === id) {
+    activeTag = tags[0]?.id;
+    highlightTabs();
+    await loadData();
   }
 }
 
@@ -180,6 +318,12 @@ async function selectTag(id) {
 async function loadData() {
   listEl.innerHTML = "";
   emptyEl.classList.add("hidden");
+
+  // Keep the heading in sync with the active platform (was stuck on "Loading…").
+  const plabel = platforms.find((p) => p.id === activePlatform)?.label || "";
+  titleEl.textContent = plabel;
+  mobileTitleEl.textContent = plabel;
+
   subtitleEl.textContent = "Loading…";
   subtitleMobileEl.textContent = "Loading…";
 
@@ -208,7 +352,7 @@ function render({ meta, items }) {
 
   if (!items.length) {
     emptyEl.classList.remove("hidden");
-    emptyEl.innerHTML = `No data yet — run <code class="font-mono bg-stone-100 px-1 rounded text-ink">node src/collect.js</code> first.`;
+    emptyEl.innerHTML = `No data yet — press <span class="font-semibold text-accent">“Find What's Viral Now”</span> to fetch the latest viral posts.`;
     return;
   }
 
